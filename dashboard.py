@@ -6,7 +6,7 @@ import plotly.express as px
 import streamlit as st
 
 from analytics import MarketAnalytics
-from config import CSV_FILE, LOG_FILE
+from config import ANALYTICS_FILE, CSV_FILE, LOG_FILE, SIGNAL_FILE
 
 
 def load_market_history() -> pd.DataFrame:
@@ -18,6 +18,28 @@ def load_market_history() -> pd.DataFrame:
     if "timestamp" in history.columns:
         history["timestamp"] = pd.to_datetime(history["timestamp"], errors="coerce")
     return history
+
+
+def load_signal_history() -> pd.DataFrame:
+    signal_path = Path(SIGNAL_FILE)
+    if not signal_path.exists():
+        return pd.DataFrame(columns=["timestamp", "title", "signal_type", "source", "sentiment_score", "confidence", "reason"])
+
+    signals = pd.read_csv(signal_path)
+    if "timestamp" in signals.columns:
+        signals["timestamp"] = pd.to_datetime(signals["timestamp"], errors="coerce")
+    return signals
+
+
+def load_analytics_history() -> pd.DataFrame:
+    analytics_path = Path(ANALYTICS_FILE)
+    if not analytics_path.exists():
+        return pd.DataFrame(columns=["timestamp", "metric", "value", "details"])
+
+    analytics = pd.read_csv(analytics_path)
+    if "timestamp" in analytics.columns:
+        analytics["timestamp"] = pd.to_datetime(analytics["timestamp"], errors="coerce")
+    return analytics
 
 
 def load_logs(limit: int = 50) -> List[str]:
@@ -45,6 +67,8 @@ def render_dashboard() -> None:
     st.markdown("Monitor Polymarket top markets, history, whale alerts, and logs.")
 
     history = load_market_history()
+    signals = load_signal_history()
+    analytics_history = load_analytics_history()
     logs = load_logs()
     whale_alerts = load_whale_alerts()
 
@@ -92,6 +116,22 @@ def render_dashboard() -> None:
                 st.write(pd.DataFrame(top1_counts, columns=["Market", "Top 1 Count"]))
         else:
             st.info("Waiting for historical data.")
+
+        st.subheader("Signal Mix")
+        if not signals.empty:
+            st.write(signals.groupby(["source", "signal_type"]).size().reset_index(name="count"))
+        else:
+            st.info("No signal data available.")
+
+        st.subheader("Decision Confidence")
+        if not analytics_history.empty:
+            decision_history = analytics_history[analytics_history["metric"] == "decision_confidence"]
+            if not decision_history.empty:
+                st.line_chart(decision_history.set_index("timestamp")["value"].astype(float))
+            else:
+                st.info("Waiting for decision analytics.")
+        else:
+            st.info("No analytics data available.")
 
         st.header("Whale Alerts")
         if whale_alerts:
