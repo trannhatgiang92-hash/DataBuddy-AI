@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.env
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Data
+market_history.csv
+logs.txt
+
+# Streamlit local
+.streamlit/
+
+# Build
+dist/
+build/
+
+# Secrets
+*.pem
+*.key
+
+# Task scheduler export
+DataBuddyAI_ScheduledTask.xml
+
+# Editor backups
+*~
