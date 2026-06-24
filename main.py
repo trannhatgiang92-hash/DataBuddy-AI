@@ -59,24 +59,33 @@ class DataBuddyApp:
         alerts = self.alert_manager.check_volume_alerts(markets)
         self.handle_alerts(alerts)
 
+        print("[WhaleTracker] Using free CoinGecko + Binance whale detection.")
         whales = self.whale_tracker.detect_whales(markets)
         whale_signals: List[Dict[str, Any]] = []
         if whales:
             whale_message = self.whale_tracker.build_whale_alert_message(whales, timestamp)
             print(whale_message)
             append_text_log(whale_message)
-            whale_signals = [
-                {
-                    "timestamp": timestamp,
-                    "title": whale["title"],
-                    "signal_type": "whale",
-                    "source": "polymarket",
-                    "sentiment_score": 0.0,
-                    "confidence": 0.0,
-                    "reason": f"Trigger={whale['trigger']} change={whale['change']:.1%}",
-                }
-                for whale in whales
-            ]
+            whale_signals = []
+            for whale in whales:
+                whale_signals.append(
+                    {
+                        "timestamp": timestamp,
+                        "title": whale.get("title", whale.get("symbol", "Unknown")),
+                        "signal_type": "whale",
+                        "source": "free_whale_tracker",
+                        "sentiment_score": 0.0,
+                        "confidence": 0.0,
+                        "reason": f"{whale.get('direction', 'Unknown')} {whale.get('classification', 'Neutral')}",
+                        "amount_usd": f"{float(whale.get('amount_usd', 0.0)):.2f}",
+                        "direction": whale.get("direction", "Unknown"),
+                        "classification": whale.get("classification", "Neutral"),
+                        "score": f"{float(whale.get('score', 0.0)):.1f}",
+                        "blockchain": whale.get("blockchain", ""),
+                        "from_owner_type": whale.get("from_owner_type", ""),
+                        "to_owner_type": whale.get("to_owner_type", ""),
+                    }
+                )
             self.signal_store.append_signals(whale_signals)
             if self.telegram_bot.is_configured():
                 self.telegram_bot.send_telegram(whale_message)

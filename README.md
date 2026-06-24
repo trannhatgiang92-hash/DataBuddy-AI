@@ -39,6 +39,8 @@ Create the following environment variables before running the app:
 
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID`
+- `WHALE_MIN_USD`
+- `WHALE_ALERT_API_KEY` (optional)
 - `TWITTER_BEARER_TOKEN`
 
 Example:
@@ -46,7 +48,9 @@ Example:
 ```powershell
 $env:TELEGRAM_BOT_TOKEN = '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11'
 $env:TELEGRAM_CHAT_ID = '987654321'
- $env:TWITTER_BEARER_TOKEN = 'AAAAAAAAAAAAAAAAAAAAA%2FAAAAAAAAAAAAAAAAAAAAAAA'
+$env:WHALE_ALERT_API_KEY = 'YOUR_WHALE_ALERT_API_KEY'
+$env:WHALE_MIN_USD = '100000.0'
+$env:TWITTER_BEARER_TOKEN = 'AAAAAAAAAAAAAAAAAAAAA%2FAAAAAAAAAAAAAAAAAAAAAAA'
 ```
 
 ## Run Scanner
@@ -110,6 +114,8 @@ Quick steps to deploy to Railway using the GitHub integration:
 3. Set the following environment variables in the Railway project settings:
 	- `TELEGRAM_BOT_TOKEN`
 	- `TELEGRAM_CHAT_ID`
+	- `WHALE_MIN_USD`
+	- `WHALE_ALERT_API_KEY` (optional)
 	- `TWITTER_BEARER_TOKEN` (optional)
 4. Railway will detect the `Procfile`:
 	- `web` runs the Streamlit dashboard (exposes HTTP port)

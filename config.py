@@ -13,6 +13,10 @@ TOP_N = 5
 CHECK_INTERVAL = 60
 WHALE_THRESHOLD = 100000.0
 WHALE_CHANGE_THRESHOLD = 0.50
+WHALE_MIN_USD = float(os.getenv("WHALE_MIN_USD", "100000.0"))
+WHALE_CURRENCIES = ["BTC", "ETH", "SOL", "USDT"]
+COINGECKO_API_URL = "https://api.coingecko.com/api/v3"
+BINANCE_API_URL = "https://api.binance.com/api/v3"
 REQUEST_TIMEOUT = 10
 ALERT_VOLUME_INCREASE_THRESHOLD = 0.20
 
@@ -30,5 +34,20 @@ REDDIT_USER_AGENT = os.getenv("REDDIT_USER_AGENT", "DataBuddyAI/1.0")
 TWITTER_SEARCH_URL = "https://api.twitter.com/2/tweets/search/recent"
 
 CSV_HEADERS = ["timestamp", "title", "volume"]
-SIGNAL_HEADERS = ["timestamp", "title", "signal_type", "source", "sentiment_score", "confidence", "reason"]
+SIGNAL_HEADERS = [
+    "timestamp",
+    "title",
+    "signal_type",
+    "source",
+    "sentiment_score",
+    "confidence",
+    "reason",
+    "amount_usd",
+    "direction",
+    "classification",
+    "score",
+    "blockchain",
+    "from_owner_type",
+    "to_owner_type",
+]
 ANALYTICS_HEADERS = ["timestamp", "metric", "value", "details"]

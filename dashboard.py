@@ -23,7 +23,24 @@ def load_market_history() -> pd.DataFrame:
 def load_signal_history() -> pd.DataFrame:
     signal_path = Path(SIGNAL_FILE)
     if not signal_path.exists():
-        return pd.DataFrame(columns=["timestamp", "title", "signal_type", "source", "sentiment_score", "confidence", "reason"])
+        return pd.DataFrame(
+            columns=[
+                "timestamp",
+                "title",
+                "signal_type",
+                "source",
+                "sentiment_score",
+                "confidence",
+                "reason",
+                "amount_usd",
+                "direction",
+                "classification",
+                "score",
+                "blockchain",
+                "from_owner_type",
+                "to_owner_type",
+            ]
+        )
 
     signals = pd.read_csv(signal_path)
     if "timestamp" in signals.columns:
@@ -55,9 +72,17 @@ def load_logs(limit: int = 50) -> List[str]:
 
 
 def load_whale_alerts(limit: int = 10) -> List[str]:
-    logs = load_logs(200)
-    whale_alerts = [line for line in logs if "Whale" in line or "whale" in line]
-    return whale_alerts[-limit:]
+    signals = load_signal_history()
+    if signals.empty or "signal_type" not in signals.columns:
+        return []
+
+    whales = signals[signals["signal_type"] == "whale"].sort_values("timestamp", ascending=False)
+    formatted: List[str] = []
+    for _, row in whales.head(limit).iterrows():
+        formatted.append(
+            f"{row.get('timestamp', '')} | {row.get('title', '')} | {row.get('direction', '')} | {row.get('classification', '')} | {row.get('amount_usd', '')}"
+        )
+    return formatted
 
 
 def render_dashboard() -> None:

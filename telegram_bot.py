@@ -1,3 +1,4 @@
+import os
 import requests
 from typing import Any, Dict, Optional
 
@@ -6,8 +7,8 @@ from config import TELEGRAM_API_BASE, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 
 class TelegramBot:
     def __init__(self, token: Optional[str] = None, chat_id: Optional[str] = None) -> None:
-        self.token = token or TELEGRAM_BOT_TOKEN
-        self.chat_id = chat_id or TELEGRAM_CHAT_ID
+        self.token = token or os.getenv("TELEGRAM_BOT_TOKEN") or TELEGRAM_BOT_TOKEN
+        self.chat_id = chat_id or os.getenv("TELEGRAM_CHAT_ID") or TELEGRAM_CHAT_ID
 
     def is_configured(self) -> bool:
         return bool(self.token and self.chat_id)
